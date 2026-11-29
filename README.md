@@ -1,17 +1,13 @@
 # AnimeAdventures
 
-## DKHUB — Run
-
-ใช้ลิงก์ CDN นี้สำหรับรัน:
+## DKHUB UI — Run
 
 ```lua
-loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/nightEX1/AnimeAdventures@main/DKHUB.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/nightEX1/AnimeAdventures/main/AnimeAdventures_DKHUB_UI.lua"))()
 ```
 
-สำรองจาก GitHub Raw:
+CDN alternative:
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/nightEX1/AnimeAdventures/main/DKHUB.lua"))()
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/nightEX1/AnimeAdventures@main/AnimeAdventures_DKHUB_UI.lua"))()
 ```
-
-ไฟล์: https://github.com/nightEX1/AnimeAdventures/blob/main/DKHUB.lua
