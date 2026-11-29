@@ -1,13 +1,9 @@
 # AnimeAdventures
 
-## DKHUB UI — Run
+## DKHUB_V1 — ลิงก์รันไฟล์ของคุณ
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/nightEX1/AnimeAdventures/main/AnimeAdventures_DKHUB_UI.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/nightEX1/AnimeAdventures/main/DKHUB_V1.lua"))()
 ```
 
-CDN alternative:
-
-```lua
-loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/nightEX1/AnimeAdventures@main/AnimeAdventures_DKHUB_UI.lua"))()
-```
+ไฟล์ต้นฉบับ: https://raw.githubusercontent.com/nightEX1/AnimeAdventures/main/DKHUB_V1.lua
