@@ -1012,7 +1012,7 @@ Core.SETTINGS = Core.FOLDER .. "/settings.json"
 Core.BRAIN = Core.FOLDER .. "/brain.json"
 Core.LOGFILE = Core.FOLDER .. "/log.txt"
 Core.SELF = "DKHUB_V1.1"
-Core.LOGO = "rbxassetid://78028716933387"
+Core.LOGO = "rbxassetid://113079124790850"
 Core.AIRFLOW_URL = "https://raw.githubusercontent.com/bobloscript/Robly_Airflow/main/Source.luau"
 Core.DISCORD_INVITE = ""
 Core.HIVE_URL = ""
@@ -16138,6 +16138,19 @@ do
     Config.useHive = false
     Core.WEBHOOK_URL = tostring(Config.webhookUrl or "")
     Config.cfgv = 1
+    if Config.seenVersion == nil then
+        -- New profiles start with the requested hands-free progression setup.
+        -- Keep the mode selector on Smart so Story, portals and KaiTan can all
+        -- compete instead of one Only-this filter blocking the others.
+        Config.master = true
+        Config.play = true
+        Config.pickStory = "progress"
+        Config.portals = true
+        Config.pickPortal = "smart"
+        Config.dailyMatch = true
+        Config.mmRaid, Config.mmInfinite, Config.mmLegend, Config.mmEvent = true, true, true, true
+        Config.autoSummon = true
+    end
     if not Config.simpleGui then
         Config.simpleGui = true
         if not Config.play then
@@ -39426,10 +39439,10 @@ function GUI.theme(Airflow)
         Surface = Color3.fromHex("#111116"),
         Surface2 = Color3.fromHex("#17171E"),
         Surface3 = Color3.fromHex("#22222C"),
-        Stroke = Color3.fromHex("#363642"),
-        StrokeHover = Color3.fromHex("#9A2F57"),
-        Accent = Color3.fromHex("#FF3B7F"),
-        AccentDark = Color3.fromHex("#1A0710"),
+        Stroke = Color3.fromHex("#651C26"),
+        StrokeHover = Color3.fromHex("#FF4B55"),
+        Accent = Color3.fromHex("#FF2D3D"),
+        AccentDark = Color3.fromHex("#24070B"),
         Text = Color3.fromHex("#F5F5F7"),
         Muted = Color3.fromHex("#9A9AA8"),
     }
@@ -39447,6 +39460,33 @@ function GUI.theme(Airflow)
         local current = Airflow.Theme or GUI.THEME
         return current[aliases[key] or key]
     end })
+end
+
+-- Compact Thai labels keep the interface readable after descriptions are hidden.
+-- Internal page/flag keys remain English so saved profiles stay compatible.
+GUI.TH = {
+    Home = "หน้าหลัก", Farm = "ฟาร์ม", Units = "ยูนิต", Battle = "ต่อสู้",
+    Activity = "กิจกรรม", Settings = "ตั้งค่า", Stages = "ด่าน", Challenges = "ชาเลนจ์",
+    Events = "กิจกรรมพิเศษ", Party = "ปาร์ตี้", Rules = "กฎการฟาร์ม", Goals = "เป้าหมาย",
+    Upgrades = "อัปเกรด", Summon = "สุ่มตัว", Fusion = "หลอมรวม", Study = "วิจัย",
+    Controls = "ควบคุม", Planner = "วางแผน", Economy = "เศรษฐกิจ", Log = "บันทึก",
+    Spending = "การใช้เงิน", History = "ประวัติ", Systems = "ระบบ", General = "ทั่วไป",
+    Profiles = "โปรไฟล์", Theme = "ธีม", Updates = "อัปเดต", Overview = "ภาพรวม",
+    ["Auto Farm"] = "ฟาร์มอัตโนมัติ", ["Auto Summon"] = "สุ่มตัวอัตโนมัติ",
+    ["Story Map"] = "ด่านเนื้อเรื่อง", ["Portals"] = "เข้าประตูอัตโนมัติ",
+    ["Auto KaiTan"] = "โหมดไก่ตัน", ["Matchmake The Daily"] = "จับคู่เดลี่อัตโนมัติ",
+    ["Matchmake Raids"] = "จับคู่เรดอัตโนมัติ", ["Matchmake Infinite"] = "จับคู่ Infinite อัตโนมัติ",
+    ["Matchmake Legend Stages"] = "จับคู่ Legend อัตโนมัติ",
+    ["Matchmake The Summer Hunt"] = "จับคู่ Summer Hunt อัตโนมัติ",
+    ["Webhook notifications"] = "แจ้งเตือน Discord", ["Webhook URL"] = "ลิงก์ Webhook Discord",
+    ["Match Notifications"] = "แจ้งเตือนผลการเล่น", ["Unit Notifications"] = "แจ้งเตือนยูนิต",
+    ["Study Notifications"] = "แจ้งเตือนผลวิจัย", ["Suggestion Notifications"] = "แจ้งเตือนคำแนะนำ",
+    ["Banner"] = "แบนเนอร์", ["Keep At Least"] = "เก็บเงินไว้อย่างน้อย",
+    ["Summons Per Visit"] = "จำนวนสุ่มต่อรอบ", ["Auto-Equip Best Team"] = "ใส่ทีมที่ดีที่สุดอัตโนมัติ",
+    ["Save Settings"] = "บันทึกการตั้งค่า", ["Unload"] = "ปิดสคริปต์",
+}
+function GUI.t(value)
+    return GUI.TH[value] or value
 end
 
 -- Navigation describes player tasks. Legacy names below identify saved flags;
@@ -39641,13 +39681,13 @@ GUI.PAGE_HELP = {
 function GUI.prepareNavigation(window)
     GUI.Nav, GUI.Blocks = {}, {}
     for _, section in ipairs(GUI.NAV_SCHEMA) do
-        local root = window:CreateTab({ Name = section.Name, Icon = section.Icon })
+        local root = window:CreateTab({ Name = GUI.t(section.Name), Icon = section.Icon })
         local entry = { Root = root, Pages = {} }
         GUI.Nav[section.Name] = entry
         if section.Pages then
             for _, spec in ipairs(section.Pages) do
                 entry.Pages[spec[1]] = root:CreateSubTab({
-                    Name = spec[1], Icon = spec[2],
+                    Name = GUI.t(spec[1]), Icon = spec[2],
                     EmptyText = section.Name == "Farm" and spec[1] == "Events"
                         and "No supported event is currently available." or "Waiting for game data.",
                 })
@@ -39698,7 +39738,7 @@ function GUI.block(rootName, pageName, title, side, collapsed)
     local entry = assert(GUI.Nav[rootName], "Unknown navigation section: " .. rootName)
     local host = assert(entry.Pages[pageName], "Unknown page: " .. pageName)
     local group = host:CreateGroupbox({
-        Name = title, Side = side or "Left", Collapsed = collapsed == true,
+        Name = GUI.t(title), Side = side or "Left", Collapsed = collapsed == true,
         Icon = GUI.groupIcon(title),
     })
     GUI.Blocks[id] = group
@@ -39722,9 +39762,9 @@ function GUI.controlGroup(page, name)
 end
 
 function GUI.controlText(name, description)
-    -- Cards show only the name. The full text stays available as a hover tooltip.
+    -- Cards show only the name. The full text stays available on a hover tooltip.
     local entry = GUI.SHORT_TEXT[name]
-    return entry and entry[1] or name, nil
+    return GUI.t(entry and entry[1] or name), nil
 end
 
 function GUI.controlDependency(name)
@@ -39933,7 +39973,7 @@ function GUI.dropdown(page, name, desc, options, initial, callback, multiple)
     end
     local selected = selection(rawValue)
     native = group:CreateDropdown({
-        Name = visibleName, Desc = shortDesc, Tooltip = desc, Options = labels,
+        Name = visibleName, Desc = nil, Tooltip = nil, Options = labels,
         CurrentOption = selected, MultipleOptions = multiple == true,
         AllowNone = multiple == true, Searchable = true, MaxRows = 8,
         Callback = function(picked)
@@ -40006,7 +40046,7 @@ function GUI.page(window, name, icon)
         local ready = false
         local displayName, shortDesc = GUI.controlText(title, desc)
         local native = GUI.controlGroup(self, title):CreateToggle({
-            Name = displayName, Desc = shortDesc, Tooltip = desc, CurrentValue = value == true,
+            Name = displayName, Desc = nil, Tooltip = nil, CurrentValue = value == true,
             DependsOn = GUI.controlDependency(title), DependsMode = "Disable",
             Flag = GUI.flag(self, title),
             Callback = function(on) if ready and callback then callback(on) end end,
@@ -40029,7 +40069,7 @@ function GUI.page(window, name, icon)
         end
         local displayName, shortDesc = GUI.controlText(title, desc)
         local native = GUI.controlGroup(self, title):CreateSlider({
-            Name = displayName, Desc = shortDesc, Tooltip = desc,
+            Name = displayName, Desc = nil, Tooltip = nil,
             DependsOn = GUI.controlDependency(title), DependsMode = "Disable",
             Range = { (options.min or 0) / scale, (options.max or 100) / scale },
             Increment = (options.step or 1) / scale, CurrentValue = (options.default or options.min or 0) / scale, Suffix = suffix,
@@ -40049,7 +40089,7 @@ function GUI.page(window, name, icon)
         local ready = false
         local displayName, shortDesc = GUI.controlText(title, desc)
         local native = GUI.controlGroup(self, title):CreateInput({
-            Name = displayName, Desc = shortDesc, Tooltip = desc, PlaceholderText = placeholder,
+            Name = displayName, Desc = nil, Tooltip = nil, PlaceholderText = placeholder,
             CurrentValue = value, Flag = GUI.flag(self, title),
             Callback = function(text) if ready and callback then callback(text) end end,
         })
@@ -40069,7 +40109,7 @@ function GUI.page(window, name, icon)
         }
         local displayName, shortDesc = GUI.controlText(title, desc)
         return GUI.controlGroup(self, title):CreateButton({
-            Name = displayName, Desc = shortDesc, Tooltip = desc, Icon = icons[title] or "chevron-right",
+            Name = displayName, Desc = nil, Tooltip = nil, Icon = icons[title] or "chevron-right",
             Callback = function()
                 task.spawn(function()
                     if not App.alive then return end
@@ -40287,6 +40327,10 @@ function GUI.bannerOptions()
         end
     end
     table.sort(Wlc)
+    if Config.autoSummon and Config.summonBanner == "" and Wlc[1] then
+        Config.summonBanner = Wlc[1]
+        App.saveSoon()
+    end
     for Zlc, _lc in ipairs(Wlc) do
         local amc = FarmHub.bannerCost(_lc)
         table.insert(Vlc, {
