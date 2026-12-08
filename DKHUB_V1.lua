@@ -1012,7 +1012,11 @@ Core.SETTINGS = Core.FOLDER .. "/settings.json"
 Core.BRAIN = Core.FOLDER .. "/brain.json"
 Core.LOGFILE = Core.FOLDER .. "/log.txt"
 Core.SELF = "DKHUB_V1.1"
-Core.LOGO = "rbxassetid://113079124790850"
+-- Use a thumbnail URL so image/decal assets render reliably in Airflow ImageLabels.
+Core.LOGO = {
+    Image = "rbxthumb://type=Asset&id=113079124790850&w=420&h=420",
+    Tint = false,
+}
 Core.AIRFLOW_URL = "https://raw.githubusercontent.com/bobloscript/Robly_Airflow/main/Source.luau"
 Core.DISCORD_INVITE = ""
 Core.HIVE_URL = ""
@@ -41099,6 +41103,11 @@ function GUI.build()
         xrc("master", csc)
         urc:Status(csc and "▶ Farming" or "⏸ Paused")
     end)
+    vrc.kaiTan = bsc:Toggle("Auto KaiTan", "เล่นโหมดไก่ตันอัตโนมัติเมื่อมีในเกม", Config.onlyKaiTan, function(csc)
+        xrc("onlyKaiTan", csc)
+        Modes.lastScored = nil
+        FarmHub.last.pick = nil
+    end)
     bsc:Section("Right now")
     GUI.nowCard = bsc:StatusCard({
         icon = "⏳",
@@ -41200,7 +41209,6 @@ function GUI.build()
     end
     psc("Portal", "Smart, or one kind to play whenever you hold one", "portal", "pickPortal")
     Arc(bsc, "Play Portals You Can't Beat", "Your portals go first even when the simulator says your team will lose there. Off: only the ones your team can win, or has won, go first", "portalsAny")
-    Arc(bsc, "Auto KaiTan", "[ฟาร์มจาก0จนโหด] เล่นโหมดที่ชื่อ KaiTan อัตโนมัติเมื่อเกมมีโหมดนี้", "onlyKaiTan")
     bsc:Section("Raids and Dungeon")
     dsc("Raids", "While tries are left today: gems and raid items", {
         "raids"
