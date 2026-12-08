@@ -40168,14 +40168,26 @@ end
 
 function GUI.window(Airflow)
     local window = Airflow:CreateWindow({
-        Icon = Core.LOGO, CornerRadius = 14, ToggleButton = { Icon = Core.LOGO },
+        Icon = Core.LOGO, CornerRadius = 18,
+        ToggleButton = {
+            Icon = Core.LOGO, Platform = "Both", Size = 58,
+            Position = UDim2.new(0, 24, 0.5, 0),
+        },
         Name = GUI.TITLE, LoadingSubtitle = GUI.TITLE .. " · v" .. VERSION,
         ToggleUIKeybind = "RightControl", Size = UDim2.fromOffset(900, 620), AdaptiveSize = true, Density = "Default",
-        Backdrop = { Weather = "Fireflies", Tint = 0.35 }, Theme = GUI.THEME,
+        LoadingDuration = 0.65, DragStyle = "Outline", IslandStyle = "Always Show",
+        Backdrop = { Weather = "Fireflies", Tint = 0.28 }, Theme = GUI.THEME,
         ConfigurationSaving = { Enabled = true, FolderName = Core.FOLDER .. "/Airflow" },
         Home = false,
     })
     GUI.NativeWindow = window
+    -- Airflow already provides spring-like motion, press feedback and drag handling.
+    -- Explicitly enable them for both mouse and touch so the floating icon is usable
+    -- on desktop and mobile, and its position can be moved around the screen.
+    pcall(window.SetToggleButtonPlatform, window, "Both")
+    pcall(window.SetIslandDraggable, window, true)
+    pcall(window.SetIslandStyle, window, "Always Show")
+    pcall(window.SetDragStyle, window, "Outline")
     pcall(GUI.polish, Airflow, window)
     GUI.prepareNavigation(window)
     GUI.skipInfo = GUI.silent()
